@@ -29,6 +29,7 @@ import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.block.Block;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
@@ -67,6 +68,8 @@ public class CombatListener implements Listener {
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
         if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        if (isButtonClick(event)) return;
+
         Player player = event.getPlayer();
         if (player.getInventory().getItemInMainHand().getType() != Material.CARROT_ON_A_STICK) return;
 
@@ -81,6 +84,15 @@ public class CombatListener implements Listener {
         }
         state.weaponState.shoot(player);
         event.setCancelled(true);
+    }
+
+    private boolean isButtonClick(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK) {
+            return false;
+        }
+
+        Block clickedBlock = event.getClickedBlock();
+        return clickedBlock != null && clickedBlock.getType().name().endsWith("_BUTTON");
     }
 
     @EventHandler

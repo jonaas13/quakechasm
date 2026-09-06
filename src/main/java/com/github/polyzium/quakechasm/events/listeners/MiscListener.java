@@ -23,6 +23,7 @@ import com.github.polyzium.quakechasm.PluginConfig;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Location;
+import org.bukkit.block.Block;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -66,8 +67,21 @@ public class MiscListener implements Listener {
 
         Action action = event.getAction();
         if (action == Action.RIGHT_CLICK_BLOCK || action == Action.LEFT_CLICK_BLOCK) {
+            if (isButtonClick(event)) {
+                return;
+            }
+
             event.setCancelled(true);
         }
+    }
+
+    private boolean isButtonClick(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK) {
+            return false;
+        }
+
+        Block clickedBlock = event.getClickedBlock();
+        return clickedBlock != null && clickedBlock.getType().name().endsWith("_BUTTON");
     }
 
     @EventHandler
