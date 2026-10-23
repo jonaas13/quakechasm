@@ -475,11 +475,8 @@ public abstract class Match implements ForwardingAudience {
 
     private void broadcastJoin(Player player) {
         String maxPlayersText = hasPlayerLimit() ? String.valueOf(maxPlayers) : "unlimited";
-        String mode = TranslationManager.tLegacy(getNameKey(), TranslationManager.FALLBACK);
-        sendMessage("§8[§cQuake§8] §f" + player.getName()
-                + " joined " + mode
-                + " on " + map.getDisplayName()
-                + " §7(" + players.size() + "/" + maxPlayersText + " players)");
+        sendMessage("§f" + player.getName()
+                + "§7 has joined. (§b" + players.size() + "/" + maxPlayersText + "§7)");
     }
 
     private Chatroom getDefaultGameChatroom() {
@@ -609,6 +606,9 @@ public abstract class Match implements ForwardingAudience {
 
     
     public boolean canJoin(Player player, String password) {
+        if (matchEnding) {
+            return false;
+        }
         if (hasPlayerLimit() && !players.containsKey(player) && players.size() >= maxPlayers) {
             return false;
         }

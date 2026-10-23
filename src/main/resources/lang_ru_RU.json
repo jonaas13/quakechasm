@@ -415,6 +415,8 @@
         },
         "status": {
           "open": "<green>Открыт</green>",
+          "full": "<red>Заполнен</red>",
+          "playing": "<aqua>Идёт игра</aqua>",
           "ending": "<red>Завершается</red>"
         },
         "privacy": {

@@ -96,7 +96,7 @@ public class MatchBrowserMenu {
                 Placeholder.unparsed("map_name", match.getMap().getDisplayName())));
         lore.add(TranslationManager.t("menu.matchBrowser.match.lore.players", locale,
                 Placeholder.unparsed("players", String.valueOf(match.getPlayers().size())),
-                Placeholder.unparsed("max_players", maxPlayersText(setup, locale))));
+                Placeholder.unparsed("max_players", maxPlayersText(match, locale))));
         if (config.showScoreLimit) {
             lore.add(TranslationManager.t("menu.matchBrowser.match.lore.scoreLimit", locale,
                     Placeholder.unparsed("score_limit", String.valueOf(setup.getScoreLimit()))));
@@ -109,7 +109,9 @@ public class MatchBrowserMenu {
             lore.add(ownerComponent(match, locale));
         }
         lore.add(Component.empty());
-        lore.add(actionComponent(match.getPrivacy(), locale));
+        lore.add(match.matchEnding || isFull(match)
+                ? statusComponent(match, locale)
+                : actionComponent(match.getPrivacy(), locale));
         meta.lore(itemLore(lore, config));
 
         item.setItemMeta(meta);
@@ -176,9 +178,9 @@ public class MatchBrowserMenu {
         return Math.max(1, Math.min(6, rows));
     }
 
-    private static String maxPlayersText(GameSetup setup, Locale locale) {
-        if (setup.hasPlayerLimit()) {
-            return String.valueOf(setup.getMaxPlayers());
+    private static String maxPlayersText(Match match, Locale locale) {
+        if (match.hasPlayerLimit()) {
+            return String.valueOf(match.getMaxPlayers());
         }
 
         return TranslationManager.tLegacy("menu.matchBrowser.match.unlimitedPlayers", locale);
@@ -189,7 +191,17 @@ public class MatchBrowserMenu {
             return TranslationManager.t("menu.matchBrowser.match.status.ending", locale);
         }
 
+        if (isFull(match)) {
+            return TranslationManager.t("menu.matchBrowser.match.status.full", locale);
+        }
+        if (match.hasStarted()) {
+            return TranslationManager.t("menu.matchBrowser.match.status.playing", locale);
+        }
         return TranslationManager.t("menu.matchBrowser.match.status.open", locale);
+    }
+
+    private static boolean isFull(Match match) {
+        return match.hasPlayerLimit() && match.getPlayers().size() >= match.getMaxPlayers();
     }
 
     private static Component privacyComponent(MatchPrivacy privacy, Locale locale) {

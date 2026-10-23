@@ -415,6 +415,8 @@
         },
         "status": {
           "open": "<green>Open</green>",
+          "full": "<red>Full</red>",
+          "playing": "<aqua>In progress</aqua>",
           "ending": "<red>Ending</red>"
         },
         "privacy": {

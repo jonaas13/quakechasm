@@ -29,8 +29,17 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 
 public class MatchBrowserListener implements Listener {
+    @EventHandler
+    public void onInventoryDrag(InventoryDragEvent event) {
+        if (event.getInventory().getHolder() instanceof MatchBrowserMenu.Holder
+                && event.getRawSlots().stream().anyMatch(slot -> slot < event.getInventory().getSize())) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
         if (!(event.getInventory().getHolder() instanceof MatchBrowserMenu.Holder holder)) {
@@ -60,7 +69,11 @@ public class MatchBrowserListener implements Listener {
         }
 
         if (!match.canJoin(player, null)) {
-            if (match.getPrivacy() == MatchPrivacy.PASSWORD) {
+            if (match.matchEnding) {
+                player.sendMessage(TranslationManager.t("menu.matchBrowser.match.status.ending", player));
+            } else if (match.hasPlayerLimit() && match.getPlayers().size() >= match.getMaxPlayers()) {
+                player.sendMessage(TranslationManager.t("menu.matchBrowser.match.status.full", player));
+            } else if (match.getPrivacy() == MatchPrivacy.PASSWORD) {
                 player.sendMessage(TranslationManager.t("match.privacy.incorrectPassword", player));
             } else if (match.getPrivacy() == MatchPrivacy.INVITE_ONLY) {
                 player.sendMessage(TranslationManager.t("match.privacy.inviteRequired", player));
