@@ -218,9 +218,7 @@ public class PluginConfig {
                 " ",
                 "&f🛡 %vault_prefix%",
                 "&f👤 &f%player%",
-                "&f🏷%vault_suffix%",
-                " ",
-                " <gradient:#fa7f05:#f79514>minearchy.com</gradient>"
+                "&f🏷%vault_suffix%"
         ));
     }
 
@@ -474,11 +472,13 @@ public class PluginConfig {
             config.scoreboard1.title = lobbyScoreboardDefaults.title;
             changed = true;
         }
-        for (int i = 0; i < config.scoreboard1.lines.size(); i++) {
-            if (" <#fa7f05>minearchy.com</#f79514>".equals(config.scoreboard1.lines.get(i))) {
-                config.scoreboard1.lines.set(i, lobbyScoreboardDefaults.lines.getLast());
-                changed = true;
+        if (config.scoreboard1.lines.removeIf(line -> line != null && (
+                line.trim().equals("<#fa7f05>minearchy.com</#f79514>")
+                || line.trim().equals("<gradient:#fa7f05:#f79514>minearchy.com</gradient>")))) {
+            while (!config.scoreboard1.lines.isEmpty() && config.scoreboard1.lines.getLast().isBlank()) {
+                config.scoreboard1.lines.removeLast();
             }
+            changed = true;
         }
         if (config.teamSafeZone == null) {
             config.teamSafeZone = new TeamSafeZoneConfig();

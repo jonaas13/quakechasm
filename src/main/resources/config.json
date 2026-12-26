@@ -55,9 +55,7 @@
       " ",
       "&f🛡 %vault_prefix%",
       "&f👤 &f%player%",
-      "&f🏷%vault_suffix%",
-      " ",
-      " <gradient:#fa7f05:#f79514>minearchy.com</gradient>"
+      "&f🏷%vault_suffix%"
     ]
   },
   "teamSafeZone": {

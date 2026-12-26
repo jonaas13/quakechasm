@@ -21,7 +21,6 @@ package com.github.polyzium.quakechasm.hud;
 
 import com.github.polyzium.quakechasm.PluginConfig;
 import com.github.polyzium.quakechasm.QuakePlugin;
-import com.github.polyzium.quakechasm.misc.ScoreboardText;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -37,8 +36,6 @@ import org.bukkit.scoreboard.Scoreboard;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -63,31 +60,16 @@ public class LobbyScoreboard {
                 format(player, config.title)
         );
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+        objective.numberFormat(io.papermc.paper.scoreboard.numbers.NumberFormat.blank());
 
-        Set<String> entries = new HashSet<>();
         int lineCount = Math.min(config.lines.size(), MAX_SIDEBAR_LINES);
         for (int i = 0; i < lineCount; i++) {
-            String entry = makeEntry(format(player, config.lines.get(i)), entries, i);
+            String entry = ChatColor.values()[i].toString();
             objective.getScore(entry).setScore(lineCount - i);
+            objective.getScore(entry).customName(format(player, config.lines.get(i)));
         }
 
         player.setScoreboard(scoreboard);
-    }
-
-    private String makeEntry(Component line, Set<String> entries, int uniqueIndex) {
-        String entry = ScoreboardText.serialize(line);
-        if (entry.isEmpty()) {
-            entry = ChatColor.values()[uniqueIndex % ChatColor.values().length].toString();
-        }
-
-        int colorIndex = uniqueIndex;
-        while (entries.contains(entry)) {
-            entry += ChatColor.values()[colorIndex % ChatColor.values().length];
-            colorIndex++;
-        }
-        entries.add(entry);
-
-        return entry;
     }
 
     private Component format(Player player, String raw) {
@@ -96,7 +78,7 @@ public class LobbyScoreboard {
         }
 
         String resolved = resolvePlaceholders(player, raw);
-        String miniMessage = legacyCodesToMiniMessage(legacyHexCodesToMiniMessage(hexSpansToGradient(resolved.replace('§', '&'))));
+        String miniMessage = legacyCodesToMiniMessage(legacyHexCodesToMiniMessage(hexSpansToGradient(expandHexCodes(resolved).replace('§', '&'))));
 
         try {
             return MINI_MESSAGE.deserialize(miniMessage);
@@ -184,6 +166,16 @@ public class LobbyScoreboard {
         } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
             return null;
         }
+    }
+
+    private String expandHexCodes(String input) {
+        Matcher matcher = Pattern.compile("[&\u00a7][xX]((?:[&\u00a7][0-9a-fA-F]){6})").matcher(input);
+        StringBuilder result = new StringBuilder();
+        while (matcher.find()) {
+            matcher.appendReplacement(result, Matcher.quoteReplacement("&#" + matcher.group(1).replace("&", "").replace("\u00a7", "")));
+        }
+        matcher.appendTail(result);
+        return result.toString();
     }
 
     private String hexSpansToGradient(String input) {

@@ -107,6 +107,7 @@ public abstract class Match implements ForwardingAudience {
                 TranslationManager.t("scoreboard.title", TranslationManager.FALLBACK)
         );
         this.sidebarObjective.setDisplaySlot(DisplaySlot.SIDEBAR);
+        this.sidebarObjective.numberFormat(io.papermc.paper.scoreboard.numbers.NumberFormat.blank());
 
         // This is needed to hide nametags
         if (this.isTeamMatch()) {
@@ -832,6 +833,7 @@ public abstract class Match implements ForwardingAudience {
         }
 
         this.sidebarObjective.setDisplaySlot(DisplaySlot.SIDEBAR);
+        this.sidebarObjective.numberFormat(io.papermc.paper.scoreboard.numbers.NumberFormat.blank());
         this.sidebarObjective.displayName(TranslationManager.t("scoreboard.title", TranslationManager.FALLBACK));
 
         for (String entry : sidebarEntries) {
@@ -839,9 +841,8 @@ public abstract class Match implements ForwardingAudience {
         }
         sidebarEntries.clear();
 
-        int dynamicLineCount = Math.min(lines.size(), MAX_SIDEBAR_LINES - STATIC_BRANDING_LINES);
+        int dynamicLineCount = Math.min(lines.size(), MAX_SIDEBAR_LINES);
         ArrayList<Component> visibleLines = new ArrayList<>(lines.subList(0, dynamicLineCount));
-        visibleLines.add(centerSidebarLine(sidebarLine("scoreboard.website"), visibleLines));
 
         int visibleLineCount = visibleLines.size();
         for (int i = 0; i < visibleLineCount; i++) {
